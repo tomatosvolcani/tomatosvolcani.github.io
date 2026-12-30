@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>תוכנית הניסוי - מיזם ח"ץ</title>
+    <script src="js/fresh-page.js?v=20261230-1"></script>
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/main.css?v=20260621-2">
     <link rel="stylesheet" href="css/layout.css?v=20260621-2">
@@ -1719,7 +1720,7 @@
 
                 <label class="ai-model-field" for="ai-model-select">
                     <span><i class="fas fa-microchip"></i> מודל לניתוח</span>
-                    <select id="ai-model-select">
+                    <select id="ai-model-select" autocomplete="off">
                         <!-- data-thinking-levels shows the level picker below. The server list is
                              MODEL_THINKING_LEVELS in backend/service.py. -->
                         <option value="gemini-helium" data-thinking-levels selected>Gemini Helium — דור Gemini 4, עם בחירת רמת חשיבה</option>
@@ -1731,7 +1732,7 @@
 
                 <label id="ai-thinking-field" class="ai-model-field" for="ai-thinking-select" hidden>
                     <span><i class="fas fa-brain"></i> רמת חשיבה</span>
-                    <select id="ai-thinking-select">
+                    <select id="ai-thinking-select" autocomplete="off">
                         <option value="minimal" selected>מינימלית (Minimal) — ברירת מחדל, הכי מהירה</option>
                         <option value="low">נמוכה (Low)</option>
                         <option value="medium">בינונית (Medium)</option>
