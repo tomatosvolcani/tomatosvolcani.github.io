@@ -9,8 +9,8 @@ import {
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { showToast, showConfirmModal } from "./toast.js";
-import { ExperimentAIController } from "./experiment-ai.js?v=20261021-1";
-import { wireExperimentAIController, AIFieldMark } from "./experiment-ai-enhance.js?v=20260918-1";
+import { ExperimentAIController } from "./experiment-ai.js?v=20261230-2";
+import { wireExperimentAIController, AIFieldMark } from "./experiment-ai-enhance.js?v=20261230-1";
 
 export function createExperimentAIIntegration(adapter) {
     const {

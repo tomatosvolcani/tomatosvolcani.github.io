@@ -17,6 +17,8 @@ const ACCEPTED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', '
 const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
 const TABLE_EXTENSIONS = ['.csv', '.xlsx'];
 const TABLE_ACCEPT = '.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+// The cloud server sleeps when idle; one ping per interval is enough to wake it.
+const WARM_UP_INTERVAL_MS = 10 * 60 * 1000;
 const MODEL_CAPACITY_MESSAGE = 'יש כרגע עומס על המודל או שמכסת הקריאות החינמית הסתיימה. נסו לבחור מודל אחר או לנסות שוב מאוחר יותר.';
 
 export class ExperimentAIController {
@@ -46,6 +48,8 @@ export class ExperimentAIController {
         this.fileList = document.getElementById('ai-selected-files');
         this.userText = document.getElementById('ai-source-text');
         this.modelSelect = document.getElementById('ai-model-select');
+        this.thinkingField = document.getElementById('ai-thinking-field');
+        this.thinkingSelect = document.getElementById('ai-thinking-select');
         this.overwriteCheckbox = document.getElementById('ai-overwrite-existing');
         this.analyzeButton = document.getElementById('ai-analyze-button');
         this.status = document.getElementById('ai-analysis-status');
@@ -59,6 +63,8 @@ export class ExperimentAIController {
         if (!this.button || !this.drawer) return;
 
         this.applySourceMode();
+        this.modelSelect?.addEventListener('change', () => this.updateThinkingField());
+        this.updateThinkingField();
 
         // Keep the assistant as a regular item in the right sidebar.
         this.button.classList.remove('ai-floating-button');
@@ -110,6 +116,16 @@ export class ExperimentAIController {
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && this.drawer.classList.contains('open')) this.requestClose();
         });
+    }
+
+    // Only some models let the user choose a thinking level; those options carry
+    // data-thinking-levels in experiment.html.
+    modelHasThinkingLevels() {
+        return Boolean(this.modelSelect?.selectedOptions[0]?.hasAttribute('data-thinking-levels'));
+    }
+
+    updateThinkingField() {
+        if (this.thinkingField) this.thinkingField.hidden = !this.modelHasThinkingLevels();
     }
 
     imagesAllowed() {
@@ -314,6 +330,7 @@ export class ExperimentAIController {
             this.options.notify?.('אין הרשאת עריכה לניסוי זה', 'error');
             return;
         }
+        this.warmUpServer();
         this.options.enterMode?.();
         this.drawer.classList.add('open');
         this.drawer.setAttribute('aria-hidden', 'false');
@@ -324,6 +341,16 @@ export class ExperimentAIController {
         this.backdrop?.classList.add('open');
         document.body.classList.add('ai-drawer-open');
         this.userText?.focus();
+    }
+
+    // Wake the cloud server while the user picks files, so the first analysis does
+    // not wait for a cold start. Carries no data, and a failure changes nothing.
+    warmUpServer() {
+        const url = this.getApiUrl();
+        if (!/^https?:/i.test(url)) return; // the local dev server is already up
+        if (this.lastWarmUp && Date.now() - this.lastWarmUp < WARM_UP_INTERVAL_MS) return;
+        this.lastWarmUp = Date.now();
+        fetch(url, { mode: 'no-cors', credentials: 'omit', cache: 'no-store' }).catch(() => {});
     }
 
     requestClose() {
@@ -587,7 +614,7 @@ export class ExperimentAIController {
         const text = this.userText?.value.trim() || '';
         if (!this.validateSources(text)) return;
 
-        const selectedModel = this.modelSelect?.value || 'gemini-3.8-flash';
+        const selectedModel = this.modelSelect?.value || 'gemini-helium';
         this.setBusy(true, `${selectedModel} קורא את המקורות וממפה אותם לשדות...`);
         this.results?.classList.add('hidden');
 
@@ -614,6 +641,9 @@ export class ExperimentAIController {
             this.tableFiles.forEach((file) => formData.append('tables', file, file.name));
             formData.append('user_text', text);
             formData.append('model', selectedModel);
+            if (this.modelHasThinkingLevels()) {
+                formData.append('thinking_level', this.thinkingSelect?.value || 'minimal');
+            }
             formData.append('context_json', JSON.stringify(context));
 
             const headers = {};

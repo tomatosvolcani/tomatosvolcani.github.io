@@ -342,6 +342,7 @@ body:has(#ai-review-bar:not(.hidden)) .sidebar { padding-top: 66px; }
 
 /* Model picker */
 .ai-model-field { display: grid; gap: 7px; margin: 15px 0; }
+.ai-model-field[hidden] { display: none; }
 .ai-model-field > span { display: flex; align-items: center; gap: 7px; color: #1f2937; font-size: 13px; font-weight: 750; }
 .ai-model-field select { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; background: #fff; color: #111827; font: inherit; }
 .ai-model-field select:focus { outline: 2px solid rgba(37, 99, 235, .25); border-color: #3b82f6; }
