@@ -16,6 +16,7 @@ import { initServerTime, getTrustedNow } from "./server-time.js";
 import { canRead, timestampToDate } from "./permissions-utils.js";
 import { siteLabel, packageLabel } from "./labels.js?v=20260726-4";
 import { getLeadResearchersText } from "./lead-researchers.js?v=20260818-1";
+import { zipFolderName, zipFileName } from "./zip-names.js?v=20270101-1";
 
 // ═══════════════════════════════════════
 // Constants
@@ -318,7 +319,7 @@ async function runSmartExport() {
 
             // Generate unique folder name based on experiment name
             const rawName = data.experimentName || '';
-            let folderName = rawName ? sanitizeFileName(rawName) : sel.id;
+            let folderName = zipFolderName(rawName) || sel.id;
             if (usedNames.has(folderName)) {
                 let counter = 2;
                 let candidate = `${folderName}_${counter}`;
@@ -1209,8 +1210,10 @@ async function downloadAllAttachments(experiments, zip) {
                 totalFiles++;
                 setProgressText(`מוריד קובץ ${totalFiles}: ${itemRef.name}`);
                 const blob = await getBlob(itemRef);
-                zipFolder.file(itemRef.name, blob);
-                const zipPath = [...(meta.zipParts || []), itemRef.name].join('/');
+                const zipParts = meta.zipParts || [];
+                const entryName = zipFileName(zipParts, itemRef.name, name => zipFolder.file(name) !== null);
+                zipFolder.file(entryName, blob);
+                const zipPath = [...zipParts, entryName].join('/');
                 expFiles.push({
                     name: itemRef.name,
                     displayName: itemRef.name,
@@ -1488,10 +1491,6 @@ function pad(n) {
 function deepClone(value) {
     if (value === undefined || value === null) return value;
     return JSON.parse(JSON.stringify(value));
-}
-
-function sanitizeFileName(name) {
-    return String(name || '').replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_').substring(0, 100);
 }
 
 function escapeHtml(val) {

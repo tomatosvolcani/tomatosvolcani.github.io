@@ -22,6 +22,7 @@ import {
     normalizeExternalLeadResearchers,
     normalizeLeadResearchers
 } from "./lead-researchers.js?v=20260818-1";
+import { zipFolderName } from "./zip-names.js?v=20270101-1";
 
 const ACTIVE_EXPERIMENT_CONTEXT_KEY = "research-map-active-experiment-context";
 const BOOT_LOADER_MIN_MS = 5000;
@@ -1444,8 +1445,8 @@ function showExportSummaryModal() {
             selectedList.slice(0, visibleCount).forEach((exp) => {
                 const rawName = exp.experimentName || exp.data?.experimentName || "ניסוי ללא שם";
                 
-                // Sanitize exactly as done in smart-export.js
-                let sanitizedName = String(rawName).replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_').substring(0, 100);
+                // Same folder name that smart-export.js writes into the ZIP
+                let sanitizedName = zipFolderName(rawName);
                 if (usedNames.has(sanitizedName)) {
                     let counter = 2;
                     let candidate = `${sanitizedName}_${counter}`;
